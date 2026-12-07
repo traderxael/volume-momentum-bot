@@ -15,19 +15,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    # Requerido por actions/deploy-pages: sin esto la API devuelve
-    # 400 "Missing environment" y el deploy de Pages falla.
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
 
       - name: Preparar el sitio
         run: |
@@ -35,10 +27,19 @@ jobs:
           cp index.html _site/
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: '_site'
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # Requerido por actions/deploy-pages: sin esto la API devuelve
+    # 400 "Missing environment" y el deploy de Pages falla.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
